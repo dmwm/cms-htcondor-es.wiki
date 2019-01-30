@@ -3,7 +3,7 @@
 ### Getting code and required modules
 (Requires `pip` and `virtualenv`)
 ```
-git clone git@github.com:stiegerb/cms-htcondor-es.git -b production
+git clone git@github.com:dmwm/cms-htcondor-es.git -b master
 cd cms-htcondor-es
 virtualenv venv
 source venv/bin/activate
