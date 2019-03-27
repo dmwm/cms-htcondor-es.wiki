@@ -6,11 +6,9 @@ For example, the spider_cms script first logs a message about how many schedds a
 ```
 2019-03-26 09:48:02,689 : root:WARNING - &&& There are 61 schedds to query.
 ```
-Logstash does a match, using grok/regex patterns defined in `/etc/logstash/conf.d/logstash.conf`, and extracts a `@timestamp` field from the timestamp, a `log-source` (`'root'`), a `log-level` (`'WARNING'`), a `message` (`'&&& There are 61 schedds to query.'`), and a custom `n_schedds` (`61`) field. It also adds a `message_type` for each format ('script_start' in this case).
+Logstash does a match, using grok/regex patterns defined in `/etc/logstash/conf.d/logstash.conf`, and extracts a `@timestamp` field from the timestamp, a `log-source` (`'root'`), a `log-level` (`'WARNING'`), a `message` (`'&&& There are 61 schedds to query.'`), and a custom `n_schedds` (`61`) field. It also adds a `message_type` for each format (`'script_start'` in this case).
 
-Filebeat automatically adds information about the host, the source log file, the offset in the file, etc. It also adds a custom field called `spider_source`, either 'condor_history' or 'condor_queue'.
-
-Currently we are watching two log files:
+Filebeat automatically adds information about the host, the source log file, the offset in the file, etc. It also adds a custom field called `spider_source`, either `'condor_history'` or `'condor_queue'`, for the two files we are currently watching:
 ```
 /home/cmsjobmon/cms-htcondor-es/log/spider_cms.log
 /home/cmsjobmon/cms-htcondor-es/log_history/spider_cms.log
@@ -35,9 +33,9 @@ Relevant log files to watch:
 /var/log/logstash/logstash-plain.log
 ```
 
-To stop/start/restart the two services:
-- For logstash: `systemctl [stop|start|restart|status] logstash`
-- For filebeat: `service filebeat [stop|start|restart|status]`
+To stop/start/restart the two services (note that you need root access to do this):
+- For logstash: `sudo systemctl [stop|start|restart|status] logstash`
+- For filebeat: `sudo service filebeat [stop|start|restart|status]`
 
 Note: start logstash before filebeat.
 
