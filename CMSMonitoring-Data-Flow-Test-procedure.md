@@ -22,7 +22,16 @@
   - Even testing the whole process, sometimes there are problems that arise in production so we need to monitor that the data is arriving to the expected target. 
 # Nice to have
 ## Full test flow
-  - It's possible to use the cms-test-mb broker as "test" flow endpoint? Save it to the same ES instance with other topic/index (e.g. adding "-test")
+  - We now have a full test flow for the condor data, using the condor-test producer and the cms-test-mb broker as the endpoint. It will produce data in the monit_prod_condor-test_raw_metric ES index. We currently have a small [dashboard ](https://monit-grafana.cern.ch/d/ygx4K-DWk/user-carizapo-condor-prod-vs-test?orgId=11) to look at the differences in the number of documents. 
+
+In order to use the test flow we need to set up the environment variables in the spider scripts: 
+```
+export CMS_HTCONDOR_PRODUCER="condor-test"
+export CMS_HTCONDOR_TOPIC="/topic/cms.jobmon.condor"
+export CMS_HTCONDOR_BROKER="cms-test-mb.cern.ch"
+```
+_To avoid confusions, we have a clone of the repository where the scripts have already the variables set, so we only need to ensure to be at the correct directory before launching a test._
+
 ## Access to ES (or flume sink) logs
 We need to be able to identify ES index problems (rejected documents). 
 We are working on the validation in the source, but as the schema is variable, we can't prevent indexing problems.
