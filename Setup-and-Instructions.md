@@ -1,7 +1,6 @@
 # Setup
-
 ### Getting code and required modules
-(Requires `pip` and `virtualenv`)
+(Requires python >=3.6 `pip` and `virtualenv`)
 ```
 git clone git@github.com:dmwm/cms-htcondor-es.git -b master
 cd cms-htcondor-es
@@ -9,10 +8,18 @@ virtualenv venv
 source venv/bin/activate
 pip install -r requirements.txt
 ```
+You will need also setup a collectors json file, with pools and their collectors' list.
+```json
+{
+    "Global":[ "thefirstcollector.example.com:8080","thesecondcollector.other.com"],
+    "Volunteer":["next.example.com"],
+    "ITB":["newcollector.virtual.com"]
+}
 
+```
 At this point a dry run should run without errors. (This only queries the collector for a list of schedds, but doesn't actually query them or upload anything.)
 ```
-python spider_cms.py --process_queue --dry_run
+python spider_cms.py --process_queue --dry_run --collectors_file <Path to>/collectors.json
 ```
 
 ### Authentications
@@ -41,13 +48,18 @@ Easiest is to create a `spider_cms.sh` script with the corresponding setup and o
 #!/bin/bash
 cd /path/to/cms-htcondor-es/
 source venv/bin/activate
-python spider_cms.py --feed_amq --process_queue --query_pool_size 16 --upload_pool_size 8
+python spider_cms.py --feed_amq --process_queue --query_pool_size 16 --upload_pool_size 8 --collectors_file etc/collectors.json
 ```
 Edit your cron tab with `crontab -e` and add the following line:
 ```
 */12 * * * * /path/to/cms-htcondor-es/spider_cms.sh
 ```
-Finally, it can be useful to have email alerts for failing queries and timeouts. They are set up with the `--email_alerts name@cern.ch` option. (Currently only a single recipient is possible.)
+You also will need to setup a cronjob to update the affiliation_dir file, otherwise the jobs will not include affiliatio information (or it will be stale). 
+```
+0 3 * * * /bin/bash "/home/cmsjobmon/cms-htcondor-es/cronAffiliation.sh"
+```
+
+Finally, it can be useful to have email alerts for failing queries and timeouts. They are set up with the `--email_alerts name@cern.ch` option. (Currently only a single recipient is possible, but you can use an e-group.)
 
 # Debug, testing, and tuning
 There are several useful options for debugging and testing:
@@ -67,3 +79,14 @@ For tuning the performance, several options are available:
 I.e. the current setup for processing the queues is as follows: 16 parallel processes each query the queue of a single schedd for running and pending jobs. After having obtained 50 documents, they are sent to an input queue and the query continues until all jobs have been processed. An internal process gets these batches of job documents on the input queue and assembles them into bunches of 5000 documents, which are sent to one of 8 parallel upload processes. The script shuts down when either all jobs have been processed and uploaded, or after 11 minutes of running time.
 
 The histories are processed more simply. Each one of 8 parallel processes queries a schedd for documents. After reaching 5000 documents (configurable with `--bunching`), they are uploaded. When the upload finishes, the query continues until all jobs and all schedds have been processed.
+
+## ENVIRONMENT VARIABLES
+You can use the following environment variables to change between production/test MONIT flows:
+```
+export CMS_HTCONDOR_PRODUCER="condor-test"
+export CMS_HTCONDOR_TOPIC="/topic/cms.jobmon.condor"
+export CMS_HTCONDOR_BROKER="<TEST BROKER ADDRESS>"
+
+```
+
+See [[CMSMonitoring-Data-Flow-Test-procedure|CMSMonitoring-Data-Flow-Test-procedure]]
